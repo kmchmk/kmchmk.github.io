@@ -9,6 +9,7 @@ const projects = [
 const countries = [
   { name: "Sri Lanka", flag: "🇱🇰", note: "Home country" },
   { name: "Cambodia", flag: "🇰🇭" },
+  { name: "China", flag: "🇨🇳" },
   { name: "Indonesia", flag: "🇮🇩" },
   { name: "Laos", flag: "🇱🇦" },
   { name: "Malaysia", flag: "🇲🇾" },
