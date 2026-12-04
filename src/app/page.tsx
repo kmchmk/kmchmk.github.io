@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getLatestPosts, getLatestVideos } from "@/lib/feeds";
 
 const projects = [
   { name: "Bridge Thai", category: "Language learning", description: "Practice Thai and English through role-play, with conversations that adapt to who is speaking, their relationship, and the setting.", tags: ["Next.js", "Postgres", "Audio"], href: "https://github.com/kmchmk/bridge-thai", number: "01" },
@@ -13,10 +14,10 @@ const countries = [
   { name: "Indonesia", flag: "🇮🇩" },
   { name: "Laos", flag: "🇱🇦" },
   { name: "Malaysia", flag: "🇲🇾" },
-  { name: "Nepal", flag: "🇳🇵" },
+  { name: "Nepal", flag: "🇳🇵", video: "https://www.youtube.com/watch?v=L31VOvNcAps" },
   { name: "Singapore", flag: "🇸🇬" },
-  { name: "Thailand", flag: "🇹🇭" },
-  { name: "Vietnam", flag: "🇻🇳" },
+  { name: "Thailand", flag: "🇹🇭", note: "Current base", video: "https://www.youtube.com/watch?v=M0Jlv7xorOE" },
+  { name: "Vietnam", flag: "🇻🇳", video: "https://www.youtube.com/watch?v=sGWF9DHrsxI" },
 ];
 
 const socialLinks = [
@@ -28,7 +29,10 @@ const socialLinks = [
   ["X", "https://twitter.com/kmchmk"],
 ];
 
-export default function Home() {
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export default async function Home() {
+  const [videos, posts] = await Promise.all([getLatestVideos(), getLatestPosts()]);
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
@@ -36,6 +40,7 @@ export default function Home() {
         <a className="wordmark" href="#" aria-label="kmchmk home">kmchmk<span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="#projects">Projects</a>
+          {posts.length > 0 && <a href="#writing">Writing</a>}
           <a href="#travel">Travel</a>
           <a href="#contact">Connect <span aria-hidden="true">↗</span></a>
         </nav>
@@ -45,7 +50,7 @@ export default function Home() {
           <div className="hero-copy">
             <p className="eyebrow">Software engineer · Traveler · Creator</p>
             <h1 id="intro-title">Hi, I’m Chanaka.<br /><span>I build. I explore.</span></h1>
-            <p className="intro">I’m Chanaka Karunarathne, a Sri Lankan software engineer and digital nomad. This is a little corner of the internet for my projects, places I’ve visited, and ways to connect.</p>
+            <p className="intro">I’m Chanaka Karunarathne, a Sri Lankan software engineer at Favorite Medium, living as a digital nomad in Chiang Mai, Thailand. I build AI and language tools, travel around Asia, and share what I learn along the way.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">Explore my projects <span aria-hidden="true">↘</span></a>
               <a className="text-link" href="mailto:kmchmk@gmail.com">Say hello <span aria-hidden="true">↗</span></a>
@@ -55,7 +60,7 @@ export default function Home() {
             <div className="portrait-frame">
               <Image src="/profile.jpg" alt="Chanaka Karunarathne" width={400} height={480} priority className="portrait" />
             </div>
-            <p className="portrait-caption"><span aria-hidden="true">✳</span> Curious about code &amp; the world.</p>
+            <p className="portrait-caption"><span aria-hidden="true">📍</span> Currently in Chiang Mai, Thailand</p>
           </div>
         </section>
 
@@ -101,24 +106,64 @@ export default function Home() {
           </div>
         </section>
 
+        {posts.length > 0 && (
+          <section id="writing" className="section-wrap content-section" aria-labelledby="writing-title">
+            <div className="section-heading">
+              <div><p className="eyebrow">02 / Notes from the road</p><h2 id="writing-title">Latest writing</h2></div>
+              <a className="text-link" href="https://kmchmk.medium.com" target="_blank" rel="noopener noreferrer">All posts on Medium <span aria-hidden="true">↗</span></a>
+            </div>
+            <div className="post-grid">
+              {posts.map((post) => (
+                <article className="post-card" key={post.href}>
+                  <p className="post-meta"><time dateTime={post.published}>{formatDate(post.published)}</time>{post.tags[0] && <span>{post.tags[0]}</span>}</p>
+                  <h3><a href={post.href} target="_blank" rel="noopener noreferrer">{post.title}</a></h3>
+                  {post.excerpt && <p>{post.excerpt}</p>}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section id="travel" className="travel-section" aria-labelledby="travel-title">
           <div className="section-wrap">
             <div className="section-heading">
-              <div><p className="eyebrow">02 / Beyond the screen</p><h2 id="travel-title">Places I’ve been</h2></div>
+              <div><p className="eyebrow">{posts.length > 0 ? "03" : "02"} / Beyond the screen</p><h2 id="travel-title">Places I’ve been</h2></div>
               <p className="country-count"><strong>{countries.length - 1}</strong> countries visited<br /><span>+ Sri Lanka, home</span></p>
             </div>
             <p className="section-intro">A growing collection of countries I’ve visited, with Sri Lanka always part of the story.</p>
             <ul className="country-grid" aria-label="Countries visited">
               {countries.map((country) => (
-                <li key={country.name}><span className="country-flag" aria-hidden="true">{country.flag}</span><span>{country.name}{country.note && <small>{country.note}</small>}</span></li>
+                <li key={country.name}>
+                  <span className="country-flag" aria-hidden="true">{country.flag}</span>
+                  <span>
+                    {country.video ? <a href={country.video} target="_blank" rel="noopener noreferrer">{country.name} <span aria-hidden="true">▶</span><span className="sr-only"> (watch video)</span></a> : country.name}
+                    {country.note && <small>{country.note}</small>}
+                  </span>
+                </li>
               ))}
             </ul>
-            <a className="text-link travel-link" href="https://youtube.com/@kmchmk" target="_blank" rel="noopener noreferrer">Tech &amp; travel on YouTube <span aria-hidden="true">↗</span></a>
+            {videos.length > 0 && (
+              <>
+                <h3 className="video-heading">Latest from YouTube</h3>
+                <ul className="video-grid" aria-label="Latest YouTube videos">
+                  {videos.map((video) => (
+                    <li key={video.id}>
+                      <a href={video.href} target="_blank" rel="noopener noreferrer">
+                        <Image src={video.thumbnail} alt="" width={480} height={270} className="video-thumb" />
+                        <span className="video-title">{video.title}</span>
+                        <time dateTime={video.published}>{formatDate(video.published)}</time>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <a className="text-link travel-link" href="https://youtube.com/@kmchmk" target="_blank" rel="noopener noreferrer">Travel &amp; food vlogs on YouTube <span aria-hidden="true">↗</span></a>
           </div>
         </section>
 
         <section id="contact" className="section-wrap contact-section" aria-labelledby="contact-title">
-          <p className="eyebrow">03 / Let’s connect</p>
+          <p className="eyebrow">{posts.length > 0 ? "04" : "03"} / Let’s connect</p>
           <h2 id="contact-title">Good things start<br />with a conversation.</h2>
           <a className="email-link" href="mailto:kmchmk@gmail.com">kmchmk@gmail.com <span aria-hidden="true">↗</span></a>
           <div className="social-links">{socialLinks.map(([name, href]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}<span aria-hidden="true">↗</span></a>)}</div>
